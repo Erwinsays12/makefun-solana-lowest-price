@@ -36,7 +36,25 @@ ANCHORS = {
 }
 
 
+PREDICTION_USD = 54.20
+
+
+def validate_consistency() -> None:
+    """Internal-consistency check: the call must sit below today's low
+    and above the Dec 5 flash low, and the price written in the CALL
+    text must match the prediction number exactly."""
+    assert ANCHORS["low_dec_5_usd"] < PREDICTION_USD < ANCHORS["low_today_usd"], (
+        f"prediction ${PREDICTION_USD} must sit between Dec 5 low "
+        f"${ANCHORS['low_dec_5_usd']} and today's low "
+        f"${ANCHORS['low_today_usd']}"
+    )
+    assert f"${PREDICTION_USD:.2f}" in CALL, (
+        f"CALL text must contain the predicted price ${PREDICTION_USD:.2f}"
+    )
+
+
 def main() -> None:
+    validate_consistency()
     text = CALL
     assert 1 <= len(text) <= 180, f"entry length {len(text)} out of gate"
     assert text.strip() == text and text.strip(), "entry must be non-blank"
